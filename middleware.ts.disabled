@@ -1,0 +1,52 @@
+import { auth } from "@/auth";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+const publicRoutes = [
+  "/",
+  "/login",
+  "/register",
+  "/about",
+  "/services",
+  "/contact",
+];
+
+export default auth((req) => {
+  const { nextUrl } = req;
+  const isLoggedIn = !!req.auth;
+
+  const isPublicRoute = publicRoutes.some((route) => {
+    return nextUrl.pathname === route;
+  });
+
+  if (isPublicRoute) {
+    return NextResponse.next();
+  }
+
+  if (!isLoggedIn) {
+    const loginUrl = new URL("/login", nextUrl.origin);
+
+    loginUrl.searchParams.set(
+      "callbackUrl",
+      nextUrl.pathname
+    );
+
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+});
+
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except:
+     * - api
+     * - _next/static
+     * - _next/image
+     * - favicon.ico
+     * - images
+     */
+    "/((?!api|_next/static|_next/image|favicon.ico|images).*)",
+  ],
+};

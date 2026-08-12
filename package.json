@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@auth/core": "^0.41.3",
+    "@auth/prisma-adapter": "^2.11.3",
     "@hookform/resolvers": "^5.5.7",
     "@prisma/client": "^6.19.3",
     "bcrypt": "^6.0.0",

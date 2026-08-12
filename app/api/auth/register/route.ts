@@ -40,22 +40,25 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      {
-        message: "User created successfully.",
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-        },
-      },
-      { status: 201 }
-    );
+  {
+    success: true,
+    message: "Account created successfully.",
+  },
+  { status: 201 }
+);
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { errors: error.flatten().fieldErrors },
-        { status: 400 }
-      );
+  {
+    errors: Object.fromEntries(
+      Object.entries(error.format()).map(([key, value]) => [
+        key,
+        Array.isArray(value) ? value : value?._errors ?? [],
+      ])
+    ),
+  },
+  { status: 400 }
+);
     }
 
     console.error(error);
